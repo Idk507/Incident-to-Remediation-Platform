@@ -1,0 +1,8 @@
+# PoC defaults are repeated on every thread and turn in application code.
+approval_policy = "never"
+sandbox_mode = "read-only"
+web_search = "disabled"
+
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 2
