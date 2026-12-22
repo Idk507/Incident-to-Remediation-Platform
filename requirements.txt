@@ -1,0 +1,3 @@
+# Editable application/runtime dependencies are declared in pyproject.toml.
+# Install reproducibly with: uv sync --locked
+-e .
