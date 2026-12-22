@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: itr
+      POSTGRES_USER: itr
+      POSTGRES_PASSWORD: itr_dev_only
+    ports:
+      - "55432:5432"
+    volumes:
+      - itr-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U itr -d itr"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api-codex-poc:
+    profiles: ["codex"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ITR_ENV: development
+      ITR_DATABASE_URL: postgresql+asyncpg://itr:itr_dev_only@postgres:5432/itr
+      ITR_CODEX_WORKSPACE: /workspace
+      ITR_KNOWLEDGE_ROOT: /workspace/knowledge
+      ITR_CODEX_TIMEOUT_SECONDS: 180
+      ITR_CODEX_MAX_CONCURRENT: 1
+      CODEX_HOME: /codex-home
+      HOME: /home/codex
+      UV_CACHE_DIR: /tmp/uv-cache
+      PYTHONDONTWRITEBYTECODE: "1"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./tests/fixtures/codex-poc:/workspace:ro
+      - codex-state:/codex-home
+      - type: bind
+        source: ${ITR_CODEX_AUTH_FILE:?Set ITR_CODEX_AUTH_FILE to an existing Codex auth.json}
+        target: /codex-home/auth.json
+        read_only: true
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m
+    cpus: 2.0
+    mem_limit: 2g
+    pids_limit: 128
+    cap_drop: ["ALL"]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./codex/seccomp.json
+    command:
+      - sh
+      - -c
+      - uv run --locked --no-sync python -m alembic upgrade head && uv run --locked --no-sync python scripts/dev_seed.py && uv run --locked --no-sync python -m uvicorn itr_api.main:app --host 0.0.0.0 --port 8000
+
+volumes:
+  itr-postgres:
+  codex-state:
