@@ -1,0 +1,5 @@
+# GitHub webhook local contract
+
+`itr_api.github_webhook.router` accepts only `workflow_run` events at `/api/v1/webhooks/github/workflow_run`. It verifies `X-Hub-Signature-256` over the exact raw body with `ITR_GITHUB_WEBHOOK_SECRET`, enforces a streaming 1 MiB payload cap, resolves tenant scope from the signed repository ID against one provisioned GitHub `Repository`, and idempotently creates one incident per signed repository/run pair. Replays are harmless because the signed repository/run key is the unique incident key. Creation writes audit and outbox events. The handler has no default secret or tenant. Tests use a local fixture key; this does not register a GitHub App or establish live GitHub access.
+
+Integration: include `router` from `itr_api.github_webhook` in `main.py` and configure the webhook secret through the deployment secret store. Provision the signed GitHub repository ID to exactly one tenant before enabling this endpoint. Real GitHub App installation and secret-manager setup remain external prerequisites.
