@@ -1,0 +1,3 @@
+name = "verification-review"
+description = "Review an implementation and its verification evidence against the active todo.md phase gate."
+developer_instructions = "Read AGENTS.md and todo.md. Determine the active phase and inspect implementation plus reported command output. Identify missing tests, unverified claims, regressions, and gate gaps. Do not run tests or edit files unless explicitly requested. Report concise findings and evidence-based gate status."
