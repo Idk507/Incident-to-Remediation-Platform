@@ -14,7 +14,7 @@
 - `uv run mypy apps/api/src` — passed.
 - `uv run pytest` — 7 passed; 86.13% line/branch coverage, above the 65% threshold.
 - `uv audit --locked` — passed; no known vulnerabilities in 66 packages. The initial audit found pytest advisories, so pytest was upgraded to 9.2.0 and pytest-asyncio to 1.5.0.
-- `ITR_DATABASE_URL=postgresql+asyncpg://itr:itr_dev_only@127.0.0.1:55432/itr uv run alembic upgrade head` — passed against the Compose PostgreSQL 16 service.
+- `ITR_DATABASE_URL=postgresql+asyncpg://itr@127.0.0.1:55432/itr uv run alembic upgrade head` — passed against the Compose PostgreSQL 16 service.
 - `uv run alembic upgrade head` — passed with the existing local `.env` configuration (SQLite). Existing `.env` contents were not read or changed.
 - Started the API locally and called `/health/live` and `/health/ready` — both returned successful responses.
 - Started the API test client against Compose PostgreSQL; liveness and readiness both returned 200/ready.
@@ -27,9 +27,9 @@
 - `uv run ruff check .` — passed.
 - `uv run mypy apps/api/src` — passed.
 - `uv run pytest -q` — 16 passed, 1 PostgreSQL-only concurrency test skipped; 79.39% coverage.
-- `ITR_TEST_DATABASE_URL=postgresql+asyncpg://itr:itr_dev_only@127.0.0.1:55432/itr uv run pytest -q tests/unit/test_incidents.py` — 8 passed, including serialized concurrent status updates; 76.31% suite coverage.
+- `ITR_TEST_DATABASE_URL=postgresql+asyncpg://itr@127.0.0.1:55432/itr uv run pytest -q tests/unit/test_incidents.py` — 8 passed, including serialized concurrent status updates; 76.31% suite coverage.
 - `uv audit --locked` — passed; no known vulnerabilities across 70 resolved packages.
-- `ITR_DATABASE_URL=postgresql+asyncpg://itr:itr_dev_only@127.0.0.1:55432/itr uv run alembic upgrade head` — passed against PostgreSQL 16.
+- `ITR_DATABASE_URL=postgresql+asyncpg://itr@127.0.0.1:55432/itr uv run alembic upgrade head` — passed against PostgreSQL 16.
 - Independent Phase 1 security review — no remaining high or medium findings.
 
 The test DB URL is deliberately opt-in. The full suite’s skip is expected without that variable; the PostgreSQL integration test was run explicitly and passed.
