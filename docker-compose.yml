@@ -4,9 +4,9 @@ services:
     environment:
       POSTGRES_DB: itr
       POSTGRES_USER: itr
-      POSTGRES_PASSWORD: itr_dev_only
+      POSTGRES_HOST_AUTH_METHOD: trust  # local or CI only, never deploy
     ports:
-      - "55432:5432"
+      - "127.0.0.1:55432:5432"
     volumes:
       - itr-postgres:/var/lib/postgresql/data
     healthcheck:
@@ -25,7 +25,7 @@ services:
         condition: service_healthy
     environment:
       ITR_ENV: development
-      ITR_DATABASE_URL: postgresql+asyncpg://itr:itr_dev_only@postgres:5432/itr
+      ITR_DATABASE_URL: postgresql+asyncpg://itr@postgres:5432/itr
       ITR_CODEX_WORKSPACE: /workspace
       ITR_KNOWLEDGE_ROOT: /workspace/knowledge
       ITR_CODEX_TIMEOUT_SECONDS: 180
